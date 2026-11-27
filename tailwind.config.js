@@ -18,9 +18,9 @@ module.exports = {
         muted: '#8B95B0',
       },
       fontFamily: {
-        grotesk: ['Space Grotesk', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
-        mono: ['Space Mono', 'monospace'],
+        grotesk: ['var(--font-grotesk)', 'sans-serif'],
+        inter: ['var(--font-inter)', 'sans-serif'],
+        mono: ['var(--font-mono)', 'monospace'],
       },
       animation: {
         'fade-up': 'fadeUp 0.6s ease forwards',
