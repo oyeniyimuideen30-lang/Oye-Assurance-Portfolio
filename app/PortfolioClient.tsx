@@ -249,7 +249,7 @@ const PROJECTS: Project[] = [
     metrics: [
       { label: 'Total Cases', value: '244' },
       { label: 'Role Sheets', value: '3' },
-      { label: 'Domain', value: 'Nigeria' },
+      { label: 'Domain', value: 'Marketplace' },
     ],
   },
   {
@@ -490,18 +490,26 @@ function LocationIcon() {
 function useActiveSection(ids: string[]) {
   const [active, setActive] = useState('')
   useEffect(() => {
-    const observers: IntersectionObserver[] = []
-    ids.forEach((id) => {
-      const el = document.getElementById(id)
-      if (!el) return
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActive(id) },
-        { threshold: 0.3 }
-      )
-      obs.observe(el)
-      observers.push(obs)
-    })
-    return () => observers.forEach((o) => o.disconnect())
+    const updateActive = () => {
+      const triggerY = window.innerHeight * 0.4
+      let current = ''
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (!el) continue
+        const rect = el.getBoundingClientRect()
+        if (rect.top <= triggerY && rect.bottom > 100) {
+          current = id
+        }
+      }
+      setActive(current)
+    }
+    updateActive()
+    window.addEventListener('scroll', updateActive, { passive: true })
+    window.addEventListener('resize', updateActive)
+    return () => {
+      window.removeEventListener('scroll', updateActive)
+      window.removeEventListener('resize', updateActive)
+    }
   }, [ids])
   return active
 }
@@ -640,7 +648,7 @@ function ProjectCarousel({ projects }: { projects: Project[] }) {
                   ? 'w-full p-6 border-[#00D4C8]/50 shadow-[0_0_30px_rgba(0,212,200,0.12)]'
                   : isCenter
                     ? 'flex-1 max-w-[400px] p-8 border-[#00D4C8]/60 shadow-[0_0_40px_rgba(0,212,200,0.15)] scale-[1.02]'
-                    : 'flex-1 max-w-[340px] p-6 border-[#3D4A6B]/40 opacity-75 scale-[0.96]'
+                    : 'flex-1 max-w-[340px] p-6 border-[#3D4A6B]/70 scale-[0.96]'
                 }
               `}
             >
@@ -650,14 +658,14 @@ function ProjectCarousel({ projects }: { projects: Project[] }) {
               <h3 className={`font-grotesk font-semibold text-[#E8EAF0] leading-snug mb-3 ${isMobile ? 'text-lg' : isCenter ? 'text-xl' : 'text-base'}`}>
                 {p.title}
               </h3>
-              <p className="text-[#8B95B0] text-sm leading-relaxed mb-5 flex-1">{p.desc}</p>
+              <p className="text-[#94A3B8] text-sm leading-relaxed mb-5 flex-1">{p.desc}</p>
 
               {/* Metrics */}
-              <div className="grid grid-cols-3 gap-2 mb-4 border border-[#3D4A6B]/30 rounded-xl p-3 bg-[#0A0F1E]/60">
+              <div className="grid grid-cols-3 gap-2 mb-4 border border-[#3D4A6B]/40 rounded-xl p-3 bg-[#0A0F1E]/80">
                 {p.metrics.map((m) => (
                   <div key={m.label} className="text-center">
                     <div className="font-grotesk font-bold text-[#00D4C8] text-lg">{m.value}</div>
-                    <div className="text-[#8B95B0] text-[10px] leading-tight mt-0.5">{m.label}</div>
+                    <div className="text-[#94A3B8] text-[11px] leading-tight mt-0.5">{m.label}</div>
                   </div>
                 ))}
               </div>
@@ -665,7 +673,7 @@ function ProjectCarousel({ projects }: { projects: Project[] }) {
               {/* Tags */}
               <div className="flex flex-wrap gap-1.5">
                 {p.tags.map((tag) => (
-                  <span key={tag} className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#3D4A6B]/30 text-[#8B95B0] border border-[#3D4A6B]/40">
+                  <span key={tag} className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#3D4A6B]/40 text-[#CBD5E1] border border-[#3D4A6B]/60">
                     {tag}
                   </span>
                 ))}
@@ -693,26 +701,26 @@ function ProjectCarousel({ projects }: { projects: Project[] }) {
       </div>
 
       {/* Controls */}
-      <div className="flex items-center justify-center gap-5 mt-8">
+      <div className="flex items-center justify-center gap-5 mt-8 select-none">
         <button
           type="button"
           onClick={() => resetAndRun(prev)}
-          className="w-11 h-11 rounded-full border border-[#3D4A6B]/60 flex items-center justify-center text-[#8B95B0] hover:border-[#00D4C8] hover:text-[#00D4C8] transition-colors text-lg"
+          className="w-11 h-11 rounded-full border border-[#3D4A6B]/60 flex items-center justify-center text-[#94A3B8] hover:border-[#00D4C8] hover:text-[#00D4C8] transition-colors text-lg select-none"
           aria-label="Previous project"
         >←</button>
 
-        <div className="flex flex-wrap justify-center gap-1">
+        <div className="flex flex-wrap justify-center gap-1 select-none">
           {projects.map((p, idx) => (
             <button
               type="button"
               key={p.id}
               onClick={() => resetAndRun(() => setCurrent(idx))}
-              className="min-w-[24px] min-h-[24px] flex items-center justify-center"
+              className="min-w-[24px] min-h-[24px] flex items-center justify-center select-none"
               aria-label={`View project ${idx + 1}: ${p.title}`}
               aria-current={idx === current ? 'true' : undefined}
             >
               <span
-                className={`block rounded-full transition-all duration-300 ${idx === current ? 'bg-[#00D4C8] w-6 h-2.5' : 'bg-[#3D4A6B]/60 w-2.5 h-2.5'}`}
+                className={`block rounded-full transition-all duration-300 ${idx === current ? 'bg-[#00D4C8] w-6 h-2.5' : 'bg-[#3D4A6B]/70 w-2.5 h-2.5'}`}
               />
             </button>
           ))}
@@ -721,12 +729,12 @@ function ProjectCarousel({ projects }: { projects: Project[] }) {
         <button
           type="button"
           onClick={() => resetAndRun(next)}
-          className="w-11 h-11 rounded-full border border-[#3D4A6B]/60 flex items-center justify-center text-[#8B95B0] hover:border-[#00D4C8] hover:text-[#00D4C8] transition-colors text-lg"
+          className="w-11 h-11 rounded-full border border-[#3D4A6B]/60 flex items-center justify-center text-[#94A3B8] hover:border-[#00D4C8] hover:text-[#00D4C8] transition-colors text-lg select-none"
           aria-label="Next project"
         >→</button>
       </div>
 
-      <p className="text-center font-mono text-[#8B95B0] text-xs mt-3">{current + 1} / {total}</p>
+      <p className="text-center font-mono text-[#94A3B8] text-xs mt-3 select-none">{current + 1} / {total}</p>
     </div>
   )
 }
@@ -871,35 +879,68 @@ export default function PortfolioClient({ hasCv }: { hasCv: boolean }) {
               </div>
             </div>
 
-            {/* Postman frame */}
+            {/* Postman API Testing Mockup (sanitized placeholder) */}
             <div className="w-full md:w-[50%] lg:w-[54%] max-w-[740px] shrink-0 flex flex-col items-center gap-3 mt-6 md:mt-0">
               <div className="relative w-full">
                 <div className="absolute -inset-2 rounded-2xl bg-[#FF6C37]/10 blur-xl" />
-                <div className="relative rounded-2xl overflow-hidden border border-[#3D4A6B]/60 shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
+                <div className="relative rounded-2xl overflow-hidden border border-[#3D4A6B]/60 bg-[#0F1629] shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
                   {/* Title bar */}
-                  <div className="flex items-center gap-2 px-4 py-2.5 bg-[#1E293B] border-b border-[#3D4A6B]/40">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
-                    <span className="font-mono text-xs text-[#8B95B0] ml-2">Postman — API Testing</span>
+                  <div className="flex items-center justify-between px-4 py-2.5 bg-[#1E293B] border-b border-[#3D4A6B]/40">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
+                      <span className="font-mono text-xs text-[#CBD5E1] ml-2">Postman — API Testing</span>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#00D4C8] bg-[#00D4C8]/10 border border-[#00D4C8]/30 px-2 py-0.5 rounded">
+                      200 OK · 142ms
+                    </span>
                   </div>
-                  {/* Screenshot */}
-                  <div className="relative w-full h-[220px] sm:h-[280px] md:h-[340px] lg:h-[400px] bg-[#0A0F1E]">
-                    <Image
-                      src="/postman-screen.jpg"
-                      alt="Postman API Testing"
-                      fill
-                      priority
-                      sizes="(max-width: 767px) 90vw, (max-width: 1279px) 50vw, 740px"
-                      className="object-cover object-top"
-                    />
+
+                  {/* Request Bar */}
+                  <div className="px-4 py-3 border-b border-[#3D4A6B]/40 bg-[#141C2F] flex items-center gap-2 font-mono text-xs overflow-x-auto">
+                    <span className="px-2 py-0.5 rounded bg-[#FF6C37]/20 text-[#FF6C37] font-semibold shrink-0">
+                      POST
+                    </span>
+                    <span className="text-[#E8EAF0] truncate">
+                      https://api.example.com/v1/auth/login
+                    </span>
+                  </div>
+
+                  {/* Request & Response Panels */}
+                  <div className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#3D4A6B]/40 font-mono text-xs">
+                    <div className="p-4 space-y-2">
+                      <p className="text-[11px] uppercase tracking-wider text-[#94A3B8]">Request Body (JSON)</p>
+                      <pre className="text-[#CBD5E1] leading-relaxed overflow-x-auto">{`{
+  "email": "user@example.com",
+  "password": "<password>"
+}`}</pre>
+                    </div>
+                    <div className="p-4 space-y-2 bg-[#0A0F1E]/50">
+                      <p className="text-[11px] uppercase tracking-wider text-[#94A3B8]">Response Body</p>
+                      <pre className="text-[#CBD5E1] leading-relaxed overflow-x-auto">{`{
+  "status": "success",
+  "token": "<token>",
+  "user": {
+    "id": "usr_0001",
+    "role": "qa_analyst"
+  }
+}`}</pre>
+                    </div>
+                  </div>
+
+                  {/* Test Assertions */}
+                  <div className="px-4 py-3 bg-[#141C2F]/80 border-t border-[#3D4A6B]/40 flex flex-wrap gap-3 font-mono text-[11px] text-[#00D4C8]">
+                    <span>✓ Status code is 200</span>
+                    <span>✓ Auth token returned</span>
+                    <span>✓ Schema matches contract</span>
                   </div>
                 </div>
               </div>
               <div className="text-center mt-1">
-                <p className="font-mono text-xs text-[#8B95B0]">Tool of choice</p>
+                <p className="font-mono text-xs text-[#94A3B8]">Tool of choice</p>
                 <p className="font-grotesk font-semibold text-[#FF6C37] text-sm">Postman</p>
-                <p className="font-mono text-[10px] text-[#8B95B0] mt-0.5">API Testing · Automation · Collections</p>
+                <p className="font-mono text-[11px] text-[#94A3B8] mt-0.5">API Testing · Automation · Collections</p>
               </div>
             </div>
           </div>

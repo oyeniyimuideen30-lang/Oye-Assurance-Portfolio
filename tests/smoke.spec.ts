@@ -37,6 +37,15 @@ test.describe('Portfolio smoke tests', () => {
     await expect(cvLinks).toHaveCount(2)
     await expect(cvLinks.first()).toHaveAttribute('href', '/Oyeniyi-Muideen-CV.pdf')
 
+    // Sanitized Postman placeholder is rendered instead of postman-screen.jpg
+    expect(html).not.toContain('postman-screen.jpg')
+    await expect(page.getByText('user@example.com')).toBeVisible()
+    await expect(page.getByText('<token>')).toBeVisible()
+
+    // About nav link is not highlighted while hero is in view
+    const aboutNavLink = page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'About' })
+    await expect(aboutNavLink).not.toHaveClass(/text-\[#00D4C8\]/)
+
     expect(consoleErrors).toEqual([])
   })
 
